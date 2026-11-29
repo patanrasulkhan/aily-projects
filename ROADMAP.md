@@ -40,6 +40,7 @@ in the user's browser and existing backups must remain compatible.
   - [x] Give note list buttons concise accessible names with title, folder, and pin state (2026-11-22)
   - [x] Give global search note results concise accessible names with title, folder, and pin state (2026-11-24)
   - [x] Identify task title buttons as edit actions in overview, task list, and search (2026-11-28)
+  - [x] Protect unsaved note drafts before replacing a workspace or importing a backup (2026-11-29)
   - [ ] Complete a native browser keyboard and screen-reader walkthrough
 
 Each daily run should finish one meaningful item or fix an observed bug,
@@ -47,7 +48,16 @@ add regression coverage, and describe the change in CHANGELOG.md. Avoid busywork
 new dependencies, remote APIs, accounts, payments, or storing data in the repository.
 Keep the current UI polished and responsive. Do not delete or weaken existing tests.
 
-## Latest validation — 2026-11-28
+## Latest validation — 2026-11-29
+
+Workspace replacement and backup import now save a pending note before asking
+for confirmation; failed saves retain the draft and offer backup guidance. The
+backup file input resets so the same file can be selected again. All 136 tests
+passed in JavaScriptCore in America/New_York and Pacific/Auckland. Native browser
+keyboard and screen-reader inspection remains open. Persistence and backups
+remain compatible.
+
+## Previous validation — 2026-11-28
 
 Task title buttons in overview, list, and search now identify their edit action
 to assistive technology. All 134 tests passed in JavaScriptCore in

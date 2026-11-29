@@ -1129,3 +1129,27 @@ test('overview, task list and search identify task title buttons as edit actions
   search.click('edit-task',s.tasks[0].id);assert(search.node('#editor-fields').innerHTML.includes('Plan &lt;tea&gt; &amp; &quot;cake&quot;'));eq(search.saves(),0);
 });
 log('DAYLIGHT_TASK_EDIT_NAMES_TESTS_PASSED='+passed);
+
+// Workspace replacement must not discard a draft when its save fails.
+function replacementDraftBrowser(){
+  let stored=noteFixture(),fail=false,html='',confirmations=0,accept=true,writes=0;const nodes={},handlers={};
+  const node=s=>nodes[s]||(nodes[s]={value:'',textContent:'',innerHTML:'',focus(){},showModal(){this.open=true;},close(){this.open=false;},classList:{add(){},remove(){},toggle(){}}});
+  Object.defineProperty(node('#main'),'innerHTML',{get(){return html;},set(value){html=value;for(const id of ['note-title','note-body','note-folder']){const input=new RegExp('<input[^>]*id="'+id+'"[^>]*value="([^"]*)"').exec(html),area=new RegExp('<textarea[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)</textarea>').exec(html);node('#'+id).value=input?input[1]:area?area[1]:'';}}});
+  const doc={querySelector(s){if(s==='#note-body'&&!html.includes('id="note-body"'))return null;return node(s);},querySelectorAll(){return [];},addEventListener(k,fn){handlers[k]=fn;}};
+  function Reader(){this.readAsText=()=>{this.result=JSON.stringify(C.empty());this.onload();};}
+  new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout','confirm','FileReader',themeFile('web/app.js'))(
+    {Daylight:C,addEventListener(){}},doc,{getItem(){return JSON.stringify(stored);},setItem(k,v){if(fail)throw Error('Full');stored=JSON.parse(v);writes++;}},{hash:'#notes'},()=>{},()=>{},()=>{},()=>{confirmations++;return accept;},Reader);
+  return {node,state:()=>stored,writes:()=>writes,confirmations:()=>confirmations,fail(v){fail=v;},accept(v){accept=v;},draft(){node('#note-body').value='Unsaved draft';},click(action){handlers.click({target:{closest(s){return s==='[data-action]'?{dataset:{action}}:null;}}});},importBackup(){const target={id:'backup-file',value:'chosen.json',files:[{size:10}],dataset:{}};handlers.change({target});return target.value;}};
+}
+test('sample and fresh replacement preserve failed drafts and retry before confirmation',()=>{
+  for(const action of ['demo','fresh']){const b=replacementDraftBrowser(),before=JSON.stringify(b.state());b.draft();b.fail(true);b.click(action);
+    eq(b.confirmations(),0);eq(b.writes(),0);eq(JSON.stringify(b.state()),before);eq(b.node('#note-body').value,'Unsaved draft');assert(b.node('#toast').textContent.includes('export a backup'));
+    b.fail(false);b.accept(false);b.click(action);eq(b.confirmations(),1);eq(b.state().notes.find(n=>n.id==='b').body,'Unsaved draft');eq(b.writes(),1);
+  }
+});
+test('backup import retains a failed draft and can be retried after saving',()=>{
+  const b=replacementDraftBrowser(),before=JSON.stringify(b.state());b.draft();b.fail(true);eq(b.importBackup(),'');eq(b.confirmations(),0);eq(b.writes(),0);eq(JSON.stringify(b.state()),before);eq(b.node('#note-body').value,'Unsaved draft');
+  b.fail(false);b.accept(false);b.importBackup();eq(b.confirmations(),1);eq(b.state().notes.find(n=>n.id==='b').body,'Unsaved draft');
+  b.accept(true);b.importBackup();eq(b.confirmations(),2);eq(b.state(),C.empty());
+});
+log('DAYLIGHT_REPLACEMENT_DRAFT_TESTS_PASSED='+passed);

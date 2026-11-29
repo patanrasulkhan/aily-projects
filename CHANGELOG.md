@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-11-29 — Protect drafts before workspace replacement
+
+Loading samples, starting fresh, or importing a backup now saves a pending note
+before asking to replace the workspace. If saving fails, the draft stays open,
+replacement stops, and feedback points to backup export. Canceling a later
+replacement leaves the saved note intact. The file input resets after selection
+so the same backup can be chosen again after a failure. Settings and recovery
+backup export remain available.
+
+Validation: all 136 tests passed in JavaScriptCore under America/New_York and
+Pacific/Auckland. Two appended regressions exercise failed saves, retry,
+cancellation, import, and file selection reset. Native browser keyboard and
+screen-reader inspection remains outstanding. Storage version 1 and backup
+format remain unchanged.
+
 ## 2026-11-28 — Clear task edit button names
 
 Task title buttons in the overview, task list, and global search now announce
