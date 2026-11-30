@@ -1153,3 +1153,14 @@ test('backup import retains a failed draft and can be retried after saving',()=>
   b.accept(true);b.importBackup();eq(b.confirmations(),2);eq(b.state(),C.empty());
 });
 log('DAYLIGHT_REPLACEMENT_DRAFT_TESTS_PASSED='+passed);
+
+// A toggle keeps the same accessible name while its pressed state changes.
+test('today habit toggle has a stable name and exposes its completion state',()=>{
+  const s=C.empty();s.habits=[{id:'habit-a',title:'Read & reflect',days:[]}];
+  const before=shortcutBrowser(s).node('#main').innerHTML;
+  assert(before.includes('aria-pressed="false" aria-label="Read &amp; reflect today"'));
+  s.habits[0].days=[C.dayKey()];
+  const after=shortcutBrowser(s).node('#main').innerHTML;
+  assert(after.includes('aria-pressed="true" aria-label="Read &amp; reflect today"'));
+});
+log('DAYLIGHT_HABIT_TOGGLE_NAME_TESTS_PASSED='+passed);

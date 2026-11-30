@@ -1,3 +1,8 @@
+# 2026-11-30
+
+- Kept the accessible name of today’s habit toggle stable across check-ins; its existing pressed state communicates completion. This applies on Overview and Habits.
+- Added a regression for both states and escaped habit titles. All 137 tests passed in JavaScriptCore in America/New_York and Pacific/Auckland. Native browser keyboard and screen-reader walkthrough remains open. Storage and backups are unchanged.
+
 # Changelog
 
 ## 2026-11-29 — Protect drafts before workspace replacement
