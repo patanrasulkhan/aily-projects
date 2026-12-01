@@ -1164,3 +1164,24 @@ test('today habit toggle has a stable name and exposes its completion state',()=
   assert(after.includes('aria-pressed="true" aria-label="Read &amp; reflect today"'));
 });
 log('DAYLIGHT_HABIT_TOGGLE_NAME_TESTS_PASSED='+passed);
+
+// Board drag feedback must survive movement within a column and clear on cancellation.
+test('board drag highlighting follows column boundaries and clears on drag end',()=>{
+  const handlers={},nodes={},classes=new Set(),child={};let prevented=0;
+  const col={dataset:{drop:'doing'},classList:{add(x){classes.add(x);},remove(x){classes.delete(x);}},contains(target){return target===child;}};
+  const node=s=>nodes[s]||(nodes[s]={value:'',textContent:'',innerHTML:'',focus(){},classList:{add(){},remove(){},toggle(){}}});
+  const doc={querySelector:node,querySelectorAll(s){return s==='[data-drop]'?[col]:[];},addEventListener(k,fn){handlers[k]=fn;}};
+  new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout',themeFile('web/app.js'))(
+    {Daylight:C,addEventListener(){}},doc,{getItem(){return null;},setItem(){}},{hash:'#tasks'},()=>{},()=>{},()=>{});
+  const target={closest(){return col;}};
+  handlers.dragover({target,preventDefault(){prevented++;}});assert(classes.has('drag-over'));eq(prevented,1);
+  handlers.dragleave({target,relatedTarget:child});assert(classes.has('drag-over'));
+  handlers.dragleave({target,relatedTarget:null});assert(!classes.has('drag-over'));
+  handlers.dragover({target,preventDefault(){}});handlers.dragend();assert(!classes.has('drag-over'));
+});
+test('board edit buttons identify their task action with escaped titles',()=>{
+  const s=C.addTask(C.empty(),{title:'Plan <tea> & "cake"'},fixed),b=repeatBrowser(s);
+  assert(b.node('#main').innerHTML.includes('aria-label="Edit task: Plan &lt;tea&gt; &amp; &quot;cake&quot;">⋯'));
+  eq(b.saves(),0);
+});
+log('DAYLIGHT_BOARD_DRAG_FEEDBACK_TESTS_PASSED='+passed);

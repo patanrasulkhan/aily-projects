@@ -5,6 +5,20 @@
 
 # Changelog
 
+
+## 2026-12-01 — Board drag feedback and edit names
+
+Board drag highlighting now stays visible while the pointer moves between a
+column and its contents, and clears when a drag ends or a drop occurs. Board
+edit buttons identify their action as “Edit task” consistently with other task
+views; task titles remain escaped. Keyboard status controls remain available.
+
+Validation: all 139 tests passed in JavaScriptCore in America/New_York and
+Pacific/Auckland. Two appended tests cover drag boundary and cancellation
+feedback and escaped board edit names. Native browser drag, keyboard, and
+screen-reader inspection remain outstanding. Stored data, version 1 backups,
+and the browser-local data policy are unchanged.
+
 ## 2026-11-29 — Protect drafts before workspace replacement
 
 Loading samples, starting fresh, or importing a backup now saves a pending note
