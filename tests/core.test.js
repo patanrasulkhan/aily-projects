@@ -1185,3 +1185,16 @@ test('board edit buttons identify their task action with escaped titles',()=>{
   eq(b.saves(),0);
 });
 log('DAYLIGHT_BOARD_DRAG_FEEDBACK_TESTS_PASSED='+passed);
+
+// Background renders must return focus to the same habit history day.
+test('habit history focus retains its date across external workspace updates',()=>{
+  const s=C.empty();s.habits=[{id:'habit-a',title:'Read',days:[]}];
+  const b=focusContinuityBrowser(s,'habits');
+  const history=b.controls().filter(el=>el.dataset.action==='habit-toggle'&&el.dataset.day);
+  assert(history.length===7);const original=history[2];original.focus();
+  const incoming=C.addTask(s,{title:'From another tab'},fixed);b.external(incoming);
+  assert(b.doc.activeElement!==original);eq(b.doc.activeElement.dataset.day,original.dataset.day);
+  eq(b.doc.activeElement.dataset.id,'habit-a');eq(JSON.parse(b.raw()),incoming);
+  const removed={...incoming,habits:[]};b.external(removed);eq(b.doc.activeElement,b.main);
+});
+log('DAYLIGHT_HABIT_HISTORY_FOCUS_TESTS_PASSED='+passed);

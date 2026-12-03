@@ -43,6 +43,7 @@ in the user's browser and existing backups must remain compatible.
   - [x] Protect unsaved note drafts before replacing a workspace or importing a backup (2026-11-29)
   - [x] Keep today habit toggle names stable while exposing their pressed state (2026-11-30)
   - [x] Identify board task edit buttons as edit actions; keep drag feedback stable and clear on cancellation (2026-12-01)
+  - [x] Preserve focus on the selected habit history date across workspace refreshes (2026-12-03)
   - [ ] Complete a native browser keyboard and screen-reader walkthrough
 
 Each daily run should finish one meaningful item or fix an observed bug,
@@ -50,7 +51,15 @@ add regression coverage, and describe the change in CHANGELOG.md. Avoid busywork
 new dependencies, remote APIs, accounts, payments, or storing data in the repository.
 Keep the current UI polished and responsive. Do not delete or weaken existing tests.
 
-## Latest validation — 2026-12-01
+## Latest validation — 2026-12-03
+
+Habit history controls retain focus on the same date after a workspace refresh;
+if the habit disappears, focus falls back to the workspace. All 140 tests passed
+in JavaScriptCore in America/New_York and Pacific/Auckland. Native browser
+keyboard and screen-reader inspection remains open. Persistence and backups are
+unchanged.
+
+## Previous validation — 2026-12-01
 
 Board edit buttons now identify the task edit action. Drag highlighting remains
 visible while moving within a column and clears when a drag ends or is dropped.

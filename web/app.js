@@ -66,7 +66,7 @@
   function rememberFocus(){
     const active=document.activeElement;
     if(!active||!$('#main').contains?.(active))return null;
-    const attributes=['id','data-action','data-id','data-minutes','data-direction','data-task-view','data-task-check','data-task-status','name','href'];
+    const attributes=['id','data-action','data-id','data-day','data-minutes','data-direction','data-task-view','data-task-check','data-task-status','name','href'];
     const identity=attributes.filter(key=>active.hasAttribute?.(key)).map(key=>[key,active.getAttribute(key)]);
     return identity.length?{identity,start:active.selectionStart,end:active.selectionEnd}:null;
   }

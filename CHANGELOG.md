@@ -5,6 +5,16 @@
 
 # Changelog
 
+## 2026-12-03 — Habit history keyboard focus
+
+Workspace refreshes now return keyboard focus to the same habit history date,
+including after an update from another tab. If the habit is removed, focus falls
+back to the workspace landmark. Stored data and backup formats are unchanged.
+
+Validation: all 140 tests passed in JavaScriptCore in America/New_York and
+Pacific/Auckland. An appended regression covers cross-tab refresh and removal.
+Native browser keyboard and screen-reader inspection remains outstanding.
+
 
 ## 2026-12-01 — Board drag feedback and edit names
 
