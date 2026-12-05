@@ -5,6 +5,19 @@
 
 # Changelog
 
+
+## 2026-12-05 — Keep quick-add keyboard focus
+
+The Overview quick-add button now retains focus after a successful task submission,
+so keyboard users can continue from the same control after the workspace refreshes.
+The existing focus-restoration mechanism identifies its replacement by a stable ID.
+
+Validation: all 141 tests passed in JavaScriptCore under America/New_York and
+Pacific/Auckland, including an appended submission and focus regression. The
+dependency-free browser harness models the render; native keyboard and screen-reader
+inspection remains open. Stored data, version 1 backups, and local-only behavior
+are unchanged.
+
 ## 2026-12-03 — Habit history keyboard focus
 
 Workspace refreshes now return keyboard focus to the same habit history date,

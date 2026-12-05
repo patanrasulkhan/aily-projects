@@ -1198,3 +1198,18 @@ test('habit history focus retains its date across external workspace updates',()
   const removed={...incoming,habits:[]};b.external(removed);eq(b.doc.activeElement,b.main);
 });
 log('DAYLIGHT_HABIT_HISTORY_FOCUS_TESTS_PASSED='+passed);
+
+// Quick-add submission from its button keeps keyboard focus after rendering.
+test('overview quick-add button retains focus after a successful submit',()=>{
+  const events={},nodes={};let controls=[],stored=JSON.stringify(C.empty());
+  const doc={activeElement:null,querySelector(s){return nodes[s]||(nodes[s]=make({id:s.slice(1)}));},querySelectorAll(s){return s.startsWith('#main button')?controls:[];},addEventListener(k,fn){events[k]=fn;}};
+  function make(attrs){return {attrs,dataset:{},value:'',textContent:'',classList:{add(){},remove(){},toggle(){}},hasAttribute(k){return k in attrs;},getAttribute(k){return attrs[k]||null;},focus(){doc.activeElement=this;}};}
+  const main=doc.querySelector('#main');main.contains=el=>controls.includes(el);
+  Object.defineProperty(main,'innerHTML',{set(html){controls=(html.match(/<(?:button|a|input|select|textarea)\b[^>]*>/g)||[]).map(tag=>{const attrs={};tag.replace(/([\w-]+)="([^"]*)"/g,(_,k,v)=>{attrs[k]=v;return '';});return make(attrs);});}});
+  new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout','FormData',themeFile('web/app.js'))(
+    {Daylight:C,addEventListener(){}},doc,{getItem(){return stored;},setItem(k,v){stored=v;}},{hash:'#overview'},()=>{},()=>{},()=>{},function(form){this.get=k=>form.data[k];});
+  const old=controls.find(el=>el.attrs.id==='quick-task-submit');assert(old);old.focus();
+  events.submit({target:{id:'quick-task',data:{title:'A keyboard task'}},preventDefault(){}});
+  assert(doc.activeElement!==old);eq(doc.activeElement.attrs.id,'quick-task-submit');eq(JSON.parse(stored).tasks[0].title,'A keyboard task');
+});
+log('DAYLIGHT_QUICK_ADD_FOCUS_TESTS_PASSED='+passed);
