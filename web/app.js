@@ -132,10 +132,15 @@
   }
   function openTour(){
     if(!flushNote())return;
-    tourOpener=$('#editor').open?document.querySelector('[data-action="settings"]'):document.activeElement;
+    tourOpener={opener:$('#editor').open?document.querySelector('[data-action="settings"]'):document.activeElement,workspace:rememberFocus()};
     $('#editor').close();tourStep=0;renderTour();$('#tour').showModal();$('#tour-step-title').focus();
   }
-  $('#tour').addEventListener?.('close',()=>{tourOpener?.focus();});
+  $('#tour').addEventListener?.('close',()=>{
+    if(tourOpener?.opener?.isConnected!==false&&tourOpener?.opener)tourOpener.opener.focus();
+    else if(tourOpener?.workspace)returnFocus(tourOpener.workspace);
+    else $('#main').focus();
+    tourOpener=null;
+  });
   function replaceWorkspace(sample){
     if(!flushNote()){toast('Save your note or export a backup before replacing the workspace.');return;}
     if(!confirm(sample?'Replace this workspace with sample data? Export a backup first if you want to keep it.':'Clear this workspace and start fresh? Export a backup first if you want to keep it.'))return;

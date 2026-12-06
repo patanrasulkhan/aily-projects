@@ -1,5 +1,18 @@
 # 2026-11-30
 
+## 2026-12-06 — Restore tour focus after workspace updates
+
+When another tab refreshes the workspace while the tour is open, closing the
+tour now returns focus to the replacement opener. If that control is gone, focus
+moves to the workspace. An unchanged opener retains its existing behavior.
+Workspace data, persistence, and backups are unchanged.
+
+Validation: all 144 tests passed in JavaScriptCore in America/New_York and
+Pacific/Auckland. Three appended regressions cover replacement, an unchanged
+opener, and the workspace fallback. These use the existing browser boundary;
+native keyboard and screen-reader inspection remains open.
+
+
 - Kept the accessible name of today’s habit toggle stable across check-ins; its existing pressed state communicates completion. This applies on Overview and Habits.
 - Added a regression for both states and escaped habit titles. All 137 tests passed in JavaScriptCore in America/New_York and Pacific/Auckland. Native browser keyboard and screen-reader walkthrough remains open. Storage and backups are unchanged.
 

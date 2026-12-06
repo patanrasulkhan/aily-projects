@@ -1213,3 +1213,25 @@ test('overview quick-add button retains focus after a successful submit',()=>{
   assert(doc.activeElement!==old);eq(doc.activeElement.attrs.id,'quick-task-submit');eq(JSON.parse(stored).tasks[0].title,'A keyboard task');
 });
 log('DAYLIGHT_QUICK_ADD_FOCUS_TESTS_PASSED='+passed);
+
+// A workspace update can replace the tour opener while the modal is open.
+test('tour restores focus to its replacement after a workspace update',()=>{
+  const b=focusContinuityBrowser(C.empty(),'overview'),opener=b.find('tour');
+  b.click(opener);assert(b.doc.querySelector('#tour').open);
+  const modalFocus=b.doc.activeElement;b.external(C.addTask(C.empty(),{title:'Other tab'},fixed));
+  eq(b.doc.activeElement,modalFocus);assert(!opener.isConnected);
+  b.doc.querySelector('#tour').close();
+  assert(b.doc.activeElement!==opener);eq(b.doc.activeElement.dataset.action,'tour');assert(b.doc.activeElement.isConnected);
+});
+test('tour returns to its connected opener when no workspace update occurs',()=>{
+  const b=focusContinuityBrowser(C.empty(),'overview'),opener=b.find('tour');
+  b.click(opener);b.doc.querySelector('#tour').close();eq(b.doc.activeElement,opener);
+});
+log('DAYLIGHT_TOUR_FOCUS_CONTINUITY_TESTS_PASSED='+passed);
+test('tour falls back to the workspace if its replaced opener is absent',()=>{
+  const b=focusContinuityBrowser(C.empty(),'overview'),opener=b.find('tour');
+  b.click(opener);b.external(C.empty());
+  const controls=b.controls(),replacement=b.find('tour');controls.splice(controls.indexOf(replacement),1);
+  b.doc.querySelector('#tour').close();eq(b.doc.activeElement,b.main);
+});
+log('DAYLIGHT_TOUR_MISSING_OPENER_TESTS_PASSED='+passed);
