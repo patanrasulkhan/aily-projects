@@ -1,5 +1,19 @@
 # 2026-11-30
 
+## 2026-12-07 — Keep shortcut guide focus after updates
+
+Closing the keyboard shortcut guide now restores focus to the corresponding
+workspace control when a background update replaced its original opener. If
+the control is gone, focus falls back to the workspace; connected openers still
+receive focus directly. This also supports the guide opened by its keyboard
+shortcut while a workspace control has focus.
+
+Validation: all 146 tests passed in JavaScriptCore in America/New_York and
+Pacific/Auckland. Two appended browser-boundary tests cover replaced, connected,
+and missing openers and background focus retention. Native browser keyboard and
+screen-reader inspection remains open. Storage, version 1 backups, and the
+browser-local data policy are unchanged.
+
 ## 2026-12-06 — Restore tour focus after workspace updates
 
 When another tab refreshes the workspace while the tour is open, closing the

@@ -151,8 +151,13 @@
     }else corrupt=wasCorrupt;
   }
   let shortcutOpener;
-  function openShortcuts(){shortcutOpener=document.activeElement;$('#shortcuts').showModal();}
-  $('#shortcuts').addEventListener?.('close',()=>{shortcutOpener?.focus();});
+  function openShortcuts(){shortcutOpener={opener:document.activeElement,workspace:rememberFocus()};$('#shortcuts').showModal();}
+  $('#shortcuts').addEventListener?.('close',()=>{
+    if(shortcutOpener?.opener?.isConnected!==false&&shortcutOpener?.opener)shortcutOpener.opener.focus();
+    else if(shortcutOpener?.workspace)returnFocus(shortcutOpener.workspace);
+    else $('#main').focus();
+    shortcutOpener=null;
+  });
   document.addEventListener('keydown',event=>{
     if(event.defaultPrevented||event.repeat||event.isComposing||!event.altKey||!event.shiftKey||event.ctrlKey||event.metaKey)return;
     const target=event.target;

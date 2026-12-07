@@ -1235,3 +1235,20 @@ test('tour falls back to the workspace if its replaced opener is absent',()=>{
   b.doc.querySelector('#tour').close();eq(b.doc.activeElement,b.main);
 });
 log('DAYLIGHT_TOUR_MISSING_OPENER_TESTS_PASSED='+passed);
+
+// Shortcut help can be opened while a workspace control has keyboard focus.
+test('shortcut guide restores a replaced workspace opener after a background update',()=>{
+  const b=focusContinuityBrowser(C.empty(),'tasks'),opener=b.find('task');
+  opener.dataset.action='shortcuts';b.click(opener);opener.dataset.action='task';
+  const modalFocus=b.doc.activeElement;b.external(C.addTask(C.empty(),{title:'Other tab'},fixed));
+  eq(b.doc.activeElement,modalFocus);assert(!opener.isConnected);
+  b.doc.querySelector('#shortcuts').close();eq(b.doc.activeElement.dataset.action,'task');assert(b.doc.activeElement.isConnected);
+});
+test('shortcut guide restores its connected opener or falls back when it disappears',()=>{
+  const b=focusContinuityBrowser(C.empty(),'tasks'),opener=b.find('task');
+  opener.dataset.action='shortcuts';b.click(opener);opener.dataset.action='task';b.doc.querySelector('#shortcuts').close();eq(b.doc.activeElement,opener);
+  opener.dataset.action='shortcuts';b.click(opener);opener.dataset.action='task';b.external(C.empty());
+  const controls=b.controls(),replacement=b.find('task');controls.splice(controls.indexOf(replacement),1);
+  b.doc.querySelector('#shortcuts').close();eq(b.doc.activeElement,b.main);
+});
+log('DAYLIGHT_SHORTCUT_FOCUS_CONTINUITY_TESTS_PASSED='+passed);

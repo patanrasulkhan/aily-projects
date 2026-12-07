@@ -46,6 +46,7 @@ in the user's browser and existing backups must remain compatible.
   - [x] Preserve focus on the selected habit history date across workspace refreshes (2026-12-03)
   - [x] Retain focus on the Overview quick-add button after submitting a task (2026-12-05)
   - [x] Restore tour opener focus after a background workspace refresh (2026-12-06)
+  - [x] Restore shortcut guide opener focus after a background workspace refresh (2026-12-07)
   - [ ] Complete a native browser keyboard and screen-reader walkthrough
 
 Each daily run should finish one meaningful item or fix an observed bug,
@@ -53,7 +54,15 @@ add regression coverage, and describe the change in CHANGELOG.md. Avoid busywork
 new dependencies, remote APIs, accounts, payments, or storing data in the repository.
 Keep the current UI polished and responsive. Do not delete or weaken existing tests.
 
-## Latest validation — 2026-12-06
+## Latest validation — 2026-12-07
+
+Shortcut guide close restores focus to its replacement workspace opener after a
+background refresh, or to the workspace if the opener is gone. All 146 tests
+passed in JavaScriptCore in America/New_York and Pacific/Auckland. Native browser
+keyboard and screen-reader inspection remains open. Persistence and backups are
+unchanged.
+
+## Previous validation — 2026-12-06
 
 Tour close restores focus to its replacement opener after a workspace refresh,
 or to the workspace if the opener is gone. All 144 tests passed in JavaScriptCore
