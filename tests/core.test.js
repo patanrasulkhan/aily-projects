@@ -1252,3 +1252,22 @@ test('shortcut guide restores its connected opener or falls back when it disappe
   b.doc.querySelector('#shortcuts').close();eq(b.doc.activeElement,b.main);
 });
 log('DAYLIGHT_SHORTCUT_FOCUS_CONTINUITY_TESTS_PASSED='+passed);
+
+// Search results are announced from a persistent region while focus stays in the header.
+test('global search announces current counts and clears its status on navigation',()=>{
+  let s=C.addTask(C.empty(),{title:'Tea time'});s.notes=[{id:'n',title:'Tea notes',body:'',pinned:false,updatedAt:fixed.toISOString()}];
+  const events={},windowEvents={},nodes={},location={hash:'#search'};let writes=0;
+  const node=key=>nodes[key]||(nodes[key]={value:'',textContent:'',innerHTML:'',classList:{toggle(){}},focus(){},addEventListener(){}});
+  const document={querySelector:node,querySelectorAll(){return [];},addEventListener(k,fn){events[k]=fn;}};
+  node('#global-search').value='Tea';
+  new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout',themeFile('web/app.js'))(
+    {Daylight:C,addEventListener(k,fn){windowEvents[k]=fn;}},document,{getItem(){return JSON.stringify(s);},setItem(){writes++;}},location,()=>{},()=>{},()=>{});
+  eq(node('#search-status').textContent,'1 task and 1 note found for Tea.');
+  node('#global-search').value='missing';events.input({target:Object.assign(node('#global-search'),{id:'global-search'})});
+  eq(node('#search-status').textContent,'0 tasks and 0 notes found for missing.');
+  node('#global-search').value='';events.input({target:node('#global-search')});
+  eq(node('#search-status').textContent,'1 task and 1 note found for all items.');
+  location.hash='#overview';windowEvents.hashchange();eq(node('#search-status').textContent,'');eq(writes,0);
+  const html=themeFile('web/index.html');assert(html.includes('id="search-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"'));
+});
+log('DAYLIGHT_SEARCH_STATUS_TESTS_PASSED='+passed);

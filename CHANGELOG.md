@@ -1,5 +1,18 @@
 # 2026-11-30
 
+## 2026-12-08 — Announce global search results
+
+Global search now reports task and note counts in a persistent polite status
+region as the query changes, including empty queries and searches with no
+matches. The status clears on leaving search and avoids rewriting an unchanged
+message on unrelated renders. Focus and visible search results are unchanged.
+
+Validation: all 147 tests passed in JavaScriptCore in America/New_York and
+Pacific/Auckland. The appended browser-boundary regression covers matching,
+empty, and no-result queries, navigation, status markup, and no storage writes.
+Native browser and screen-reader inspection remains open. Version 1 storage and
+backups remain unchanged.
+
 ## 2026-12-07 — Keep shortcut guide focus after updates
 
 Closing the keyboard shortcut guide now restores focus to the corresponding
