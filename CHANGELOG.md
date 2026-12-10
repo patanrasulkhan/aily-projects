@@ -1,5 +1,17 @@
 # 2026-11-30
 
+## 2026-12-10 — Focus the note opened from search
+
+Opening a note from global search moves keyboard focus directly to its title
+field, so typing or tabbing can resume from the note editor. Opening a result
+clears the Notes filters to reveal it. If a pending draft fails to save, the
+editor retains the draft and focus so saving can be retried.
+
+All 150 tests passed in JavaScriptCore in America/New_York and Pacific/Auckland.
+Three appended regressions cover the focus handoff, filter reset without a
+storage write, and failed draft save and retry. The native keyboard and
+screen-reader walkthrough remains open.
+
 ## 2026-12-08 — Announce global search results
 
 Global search now reports task and note counts in a persistent polite status

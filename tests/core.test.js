@@ -1271,3 +1271,56 @@ test('global search announces current counts and clears its status on navigation
   const html=themeFile('web/index.html');assert(html.includes('id="search-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"'));
 });
 log('DAYLIGHT_SEARCH_STATUS_TESTS_PASSED='+passed);
+
+// Opening a global search result hands keyboard focus to the selected note.
+test('opening a global note result focuses its title and reveals it without saving',()=>{
+  const b=noteBrowser();
+  b.folder('unfiled');
+  b.input('note-search','missing');
+  b.input('global-search','Garden');
+  eq(b.loc.hash,'#search');
+  b.click('open-note','a');
+  eq(b.loc.hash,'#notes');
+  eq(b.node('#note-title').value,'Garden plan');
+  eq(b.focus(),'#note-title');
+  assert(b.html().includes('3 of 3 notes'));
+  eq(b.saves(),0);
+});
+test('opening a note leaves the active draft and focus in place when saving fails',()=>{
+  const b=noteBrowser();
+  b.click('select-note','b');
+  b.node('#note-body').focus();
+  b.input('note-body','Keep this draft');
+  b.fail(true);
+  b.click('open-note','a');
+  eq(b.loc.hash,'#notes');
+  eq(b.node('#note-title').value,'Reading');
+  eq(b.node('#note-body').value,'Keep this draft');
+  eq(b.focus(),'#note-body');
+  eq(b.saves(),0);
+  b.fail(false);
+  b.click('open-note','a');
+  eq(b.state().notes.find(n=>n.id==='b').body,'Keep this draft');
+  eq(b.node('#note-title').value,'Garden plan');
+  eq(b.focus(),'#note-title');
+  eq(b.saves(),1);
+});
+test('a replaced search result hands focus straight to the connected note title',()=>{
+  const b=focusContinuityBrowser(noteFixture(),'search');
+  const query=b.doc.querySelector.bind(b.doc);
+  b.doc.querySelector=selector=>selector==='#note-title'
+    ? b.controls().find(el=>el.attrs.id==='note-title')
+    : query(selector);
+  let landmarkFocuses=0;
+  b.main.focus=()=>{landmarkFocuses++;};
+  const result=b.find('open-note','a'),before=b.raw();
+  b.click(result);
+  assert(!result.isConnected);
+  const title=b.doc.querySelector('#note-title');
+  assert(title?.isConnected);
+  assert(b.doc.activeElement===title);
+  eq(title.attrs.value,'Garden plan');
+  eq(landmarkFocuses,0);
+  eq(b.raw(),before);
+});
+log('DAYLIGHT_SEARCH_NOTE_FOCUS_TESTS_PASSED='+passed);

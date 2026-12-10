@@ -48,6 +48,7 @@ in the user's browser and existing backups must remain compatible.
   - [x] Restore tour opener focus after a background workspace refresh (2026-12-06)
   - [x] Restore shortcut guide opener focus after a background workspace refresh (2026-12-07)
   - [x] Announce global search result counts in a persistent status region (2026-12-08)
+  - [x] Move keyboard focus directly to the note title when opening a global search result (2026-12-10)
   - [ ] Complete a native browser keyboard and screen-reader walkthrough
 
 Each daily run should finish one meaningful item or fix an observed bug,
@@ -55,7 +56,14 @@ add regression coverage, and describe the change in CHANGELOG.md. Avoid busywork
 new dependencies, remote APIs, accounts, payments, or storing data in the repository.
 Keep the current UI polished and responsive. Do not delete or weaken existing tests.
 
-## Latest validation — 2026-12-08
+## Latest validation — 2026-12-10
+
+Opening a note from global search focuses the selected note’s title. All 150
+tests passed in JavaScriptCore in America/New_York and Pacific/Auckland,
+including three regressions for focus, filter reset, and failed draft saves.
+The native browser keyboard and screen-reader walkthrough remains open.
+
+## Previous validation — 2026-12-08
 
 Global search announces task and note result counts through a persistent polite
 status region. All 147 tests passed in JavaScriptCore in America/New_York and
