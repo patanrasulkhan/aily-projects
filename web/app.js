@@ -199,7 +199,9 @@ function changeTask(id,patch,attribute='data-task-status'){
     // The compensating hash event needs no render: it would replace the draft.
     if(route()===renderedView)return;
     if(!flushNote()){location.hash=renderedView;return;}
-    render();
+    const typingSearch=route()==='search'&&document.activeElement===$('#global-search');
+    const dialogOpen=$('#editor').open||$('#tour').open||$('#shortcuts').open;
+    render(typingSearch||dialogOpen?undefined:'#main');
   });
   window.addEventListener('beforeunload',event=>{
     if(!flushNote()){event.preventDefault();event.returnValue='';}

@@ -49,6 +49,7 @@ in the user's browser and existing backups must remain compatible.
   - [x] Restore shortcut guide opener focus after a background workspace refresh (2026-12-07)
   - [x] Announce global search result counts in a persistent status region (2026-12-08)
   - [x] Move keyboard focus directly to the note title when opening a global search result (2026-12-10)
+  - [x] Move keyboard focus into the destination workspace when navigating between views (2026-12-13)
   - [ ] Complete a native browser keyboard and screen-reader walkthrough
 
 Each daily run should finish one meaningful item or fix an observed bug,
@@ -56,7 +57,15 @@ add regression coverage, and describe the change in CHANGELOG.md. Avoid busywork
 new dependencies, remote APIs, accounts, payments, or storing data in the repository.
 Keep the current UI polished and responsive. Do not delete or weaken existing tests.
 
-## Latest validation — 2026-12-10
+## Latest validation — 2026-12-13
+
+Hash navigation between views focuses the destination workspace. Same-view
+events, typing into global search, and open dialogs keep their current focus.
+All 153 tests passed in Node and JavaScriptCore in America/New_York and
+Pacific/Auckland. The native browser keyboard and screen-reader walkthrough
+remains open.
+
+## Previous validation — 2026-12-10
 
 Opening a note from global search focuses the selected note’s title. All 150
 tests passed in JavaScriptCore in America/New_York and Pacific/Auckland,

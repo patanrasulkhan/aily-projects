@@ -1,5 +1,18 @@
 # 2026-11-30
 
+## 2026-12-13 — Focus the destination after workspace navigation
+
+Opening another workspace view from a link or through browser history moves
+focus to the destination's main landmark, so the next Tab enters that view.
+Typing into global search keeps focus in the search field as results open.
+Open dialogs retain focus during route changes, and a failed note save still
+keeps the draft and current view available for retry.
+
+All 153 tests passed in Node and JavaScriptCore in America/New_York and
+Pacific/Auckland. Three appended regressions cover destination focus and
+same-view events, search and history navigation, and modal focus. The native
+browser keyboard and screen-reader walkthrough remains open.
+
 ## 2026-12-10 — Focus the note opened from search
 
 Opening a note from global search moves keyboard focus directly to its title

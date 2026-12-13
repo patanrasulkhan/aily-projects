@@ -1324,3 +1324,56 @@ test('a replaced search result hands focus straight to the connected note title'
   eq(b.raw(),before);
 });
 log('DAYLIGHT_SEARCH_NOTE_FOCUS_TESTS_PASSED='+passed);
+
+// Route changes should put the next Tab inside the destination workspace.
+function routeFocusBrowser(){
+  const events={},windowEvents={},nodes={};
+  let hash='#overview',writes=0;
+  const loc={get hash(){return hash;},set hash(value){hash=value.startsWith('#')?value:'#'+value;}};
+  const node=selector=>nodes[selector]||(nodes[selector]={value:'',textContent:'',innerHTML:'',open:false,
+    focus(){doc.activeElement=this;},classList:{add(){},remove(){},toggle(){}}});
+  const doc={activeElement:null,querySelector(selector){
+    if(selector==='#note-body'&&!node('#main').innerHTML.includes('id="note-body"'))return null;
+    return node(selector);
+  },querySelectorAll(){return [];},addEventListener(k,fn){events[k]=fn;}};
+  new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout',themeFile('web/app.js'))(
+    {Daylight:C,addEventListener(k,fn){windowEvents[k]=fn;}},doc,{getItem(){return JSON.stringify(noteFixture());},setItem(){writes++;}},loc,()=>{},()=>{},()=>{});
+  return {doc,node,writes:()=>writes,navigate(view){loc.hash=view;windowEvents.hashchange();},
+    search(query){const field=node('#global-search');field.id='global-search';field.value=query;field.focus();events.input({target:field});windowEvents.hashchange();}};
+}
+test('hash navigation moves focus into the new workspace while same-view events preserve it',()=>{
+  const b=routeFocusBrowser();
+  for(const [view,label] of [['tasks','Tasks'],['habits','Habits'],['focus','Focus timer'],['overview','Overview']]){
+    b.node('route-link').focus();
+    b.navigate(view);
+    eq(b.node('#breadcrumb').textContent,label);
+    eq(b.doc.activeElement,b.node('#main'));
+    b.node('workspace-control').focus();
+    b.navigate(view);
+    eq(b.doc.activeElement,b.node('workspace-control'));
+  }
+  eq(b.writes(),0);
+});
+test('routing to search keeps focus in the active search field and Back focuses the workspace',()=>{
+  const b=routeFocusBrowser();
+  b.search('Garden');
+  eq(b.node('#breadcrumb').textContent,'Search');
+  eq(b.doc.activeElement,b.node('#global-search'));
+  b.navigate('overview');
+  eq(b.doc.activeElement,b.node('#main'));
+  b.navigate('search');
+  eq(b.doc.activeElement,b.node('#main'));
+  eq(b.writes(),0);
+});
+test('route changes behind a modal preserve its focused control',()=>{
+  for(const id of ['#editor','#tour','#shortcuts']){
+    const b=routeFocusBrowser();
+    b.node(id).open=true;
+    b.node('modal-control').focus();
+    b.navigate('tasks');
+    eq(b.node('#breadcrumb').textContent,'Tasks');
+    eq(b.doc.activeElement,b.node('modal-control'));
+    eq(b.writes(),0);
+  }
+});
+log('DAYLIGHT_ROUTE_FOCUS_TESTS_PASSED='+passed);
