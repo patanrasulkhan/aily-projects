@@ -1,5 +1,17 @@
 # 2026-11-30
 
+## 2026-12-14 — Announce task and note filter counts
+
+Tasks and Notes now update a polite status region outside the workspace so
+filtering no longer replaces the live region itself. Visible counts remain in
+place. Switching between board and list with the same count stays quiet.
+Storage and backups are unchanged.
+
+All 155 tests passed in Node and JavaScriptCore in America/New_York and
+Pacific/Auckland. Two appended regressions cover combined filters, empty
+results, clearing filters, failed note saves, view switches and navigation.
+The tests verify DOM updates. Native screen-reader speech remains unverified.
+
 ## 2026-12-13 — Focus the destination after workspace navigation
 
 Opening another workspace view from a link or through browser history moves

@@ -1377,3 +1377,38 @@ test('route changes behind a modal preserve its focused control',()=>{
   }
 });
 log('DAYLIGHT_ROUTE_FOCUS_TESTS_PASSED='+passed);
+
+// Filter announcements must survive replacement of the visible workspace.
+test('note counts follow accepted filters and stay unchanged on failed draft saves',()=>{
+  const b=noteBrowser(),region=b.node('#filter-status');
+  eq(region.textContent,'3 of 3 notes');
+  b.input('note-search','garden');eq(region.textContent,'2 of 3 notes');
+  b.folder('folder:Home');eq(region.textContent,'1 of 3 notes');
+  b.folder('unfiled');eq(region.textContent,'0 of 3 notes');
+  b.click('clear-note-filters');eq(region.textContent,'3 of 3 notes');
+  b.input('note-body','Pending');b.fail(true);b.input('note-search','missing');
+  eq(region.textContent,'3 of 3 notes');eq(b.node('#note-body').value,'Pending');eq(b.saves(),0);
+});
+test('task counts persist across view switches without duplicate announcements',()=>{
+  const events={},routes={},nodes={},loc={hash:'#tasks'};
+  let writes=0,focused='';
+  const node=s=>nodes[s]||(nodes[s]={value:'',textContent:'',innerHTML:'',focus(){focused=s;},classList:{toggle(){}}});
+  const doc={querySelector:node,querySelectorAll(){return [];},addEventListener(k,f){events[k]=f;}};
+  new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout',themeFile('web/app.js'))(
+    {Daylight:C,addEventListener(k,f){routes[k]=f;}},doc,{getItem(){return JSON.stringify(dueFixture());},setItem(){writes++;}},loc,()=>{},()=>{},()=>{});
+  const region=node('#filter-status');
+  eq(region.textContent,'6 of 6 tasks');
+  let value=region.textContent,updates=0;
+  Object.defineProperty(region,'textContent',{get(){return value;},set(next){value=next;updates++;}});
+  events.change({target:{id:'priority-filter',value:'high',dataset:{}}});
+  eq(value,'1 of 6 tasks');eq(focused,'#priority-filter');
+  events.click({target:{closest(s){return s==='[data-action]'?{dataset:{action:'task-view',taskView:'list'}}:null;}}});
+  assert(node('#main').innerHTML.includes('aria-label="Task list"'));eq(updates,1);
+  events.input({target:{id:'task-search',value:'no such task',selectionStart:12}});
+  eq(value,'0 of 6 tasks');eq(updates,2);eq(focused,'#task-search');
+  loc.hash='#overview';routes.hashchange();eq(value,'');eq(writes,0);
+  const html=themeFile('web/index.html');
+  assert(html.indexOf('id="filter-status"')>html.indexOf('</main>'));
+  assert(html.includes('id="filter-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"'));
+});
+log('DAYLIGHT_FILTER_STATUS_TESTS_PASSED='+passed);
