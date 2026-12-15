@@ -193,7 +193,22 @@ function changeTask(id,patch,attribute='data-task-status'){
     restoreTaskFocus(attribute,id);
   }
   document.addEventListener('change',event=>{const target=event.target;if(target.id==='theme-setting'){if(!window.DaylightTheme?.set(target.value)){target.value=window.DaylightTheme?.get()||'system';toast('Could not save appearance. Check browser storage and try again.');}else toast('Appearance saved.');}if(target.id==='note-folder-filter'){if(!flushNote()){target.value=noteFilters.folder;return;}noteFilters.folder=target.value;render();$('#note-folder-filter').focus();}if(target.dataset.taskCheck)changeTask(target.dataset.taskCheck,{status:target.checked?'done':'todo'},'data-task-check');if(target.dataset.taskStatus)changeTask(target.dataset.taskStatus,{status:target.value});if(['priority-filter','project-filter','due-filter'].includes(target.id)){taskFilters[({'priority-filter':'priority','project-filter':'project','due-filter':'due'})[target.id]]=target.value;render();$('#'+target.id).focus();}if(target.id==='backup-file'&&target.files[0]){const file=target.files[0];target.value='';if(file.size>2*1024*1024){toast('Choose a backup under 2 MB.');return;}const reader=new FileReader();reader.onload=()=>{try{const imported=C.normalize(JSON.parse(reader.result));if(!flushNote()){toast('Save your note or export a backup before replacing the workspace.');return;}if(confirm('Replace your workspace with this backup?')){const wasCorrupt=corrupt;corrupt=false;if(commit(imported,'Backup restored.'))$('#editor').close();else corrupt=wasCorrupt;}}catch(err){toast(err.message||'This backup could not be read.');}};reader.onerror=()=>toast('Could not read the backup file.');reader.readAsText(file);}});
-  document.addEventListener('input',event=>{const t=event.target;if(t.id==='note-search'){if(!flushNote()){t.value=noteFilters.query;return;}noteFilters.query=t.value;const pos=t.selectionStart;render();$('#note-search').focus();$('#note-search').setSelectionRange?.(pos,pos);}if(t.id==='global-search'){if(!flushNote()){t.value=globalSearchQuery;return;}globalSearchQuery=t.value;if(route()!=='search')location.hash='search';else render();}if(t.id==='task-search'){taskFilters.query=t.value;const pos=t.selectionStart;render();$('#task-search').focus();$('#task-search').setSelectionRange?.(pos,pos);}if(t.id==='note-title'||t.id==='note-body'||t.id==='note-folder'){if($('#note-save'))$('#note-save').textContent='Saving…';clearTimeout(noteTimeout);noteTimeout=setTimeout(flushNote,300);}});
+  // Rendering replaces the filter input and would interrupt an active IME.
+  function applySearchFilter(input){
+    const notes=input.id==="note-search";
+    if(!notes&&input.id!=="task-search")return;
+    const filters=notes?noteFilters:taskFilters;
+    if(input.value===filters.query)return;
+    if(notes&&!flushNote()){input.value=filters.query;return;}
+    filters.query=input.value;
+    const pos=input.selectionStart;
+    render();
+    const field=$("#"+input.id);
+    field.focus();
+    field.setSelectionRange?.(pos,pos);
+  }
+  document.addEventListener("compositionend",event=>applySearchFilter(event.target));
+  document.addEventListener('input',event=>{const t=event.target;if(!event.isComposing)applySearchFilter(t);if(t.id==='global-search'){if(!flushNote()){t.value=globalSearchQuery;return;}globalSearchQuery=t.value;if(route()!=='search')location.hash='search';else render();}if(t.id==='note-title'||t.id==='note-body'||t.id==='note-folder'){if($('#note-save'))$('#note-save').textContent='Saving…';clearTimeout(noteTimeout);noteTimeout=setTimeout(flushNote,300);}});
   function clearDragHighlights(){document.querySelectorAll('[data-drop]').forEach(col=>col.classList.remove('drag-over'));}
   document.addEventListener('dragstart',event=>{const card=event.target.closest('[data-drag]');if(card)event.dataTransfer.setData('text/plain',card.dataset.drag);});
   document.addEventListener('dragover',event=>{const col=event.target.closest('[data-drop]');if(col){event.preventDefault();col.classList.add('drag-over');}});

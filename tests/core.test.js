@@ -1412,3 +1412,31 @@ test('task counts persist across view switches without duplicate announcements',
   assert(html.includes('id="filter-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"'));
 });
 log('DAYLIGHT_FILTER_STATUS_TESTS_PASSED='+passed);
+
+// A workspace render removes the live input, terminating native composition.
+for(const view of ['tasks','notes']){
+  test(view+' search waits for composed text and applies it once',()=>{
+    const events={},nodes={},id=view.slice(0,-1)+'-search';
+    let renders=0,focus='',caret=[];
+    const node=s=>nodes[s]||(nodes[s]={value:'',textContent:'',classList:{toggle(){}},
+      focus(){focus=s;},setSelectionRange(a,b){caret=[a,b];}});
+    Object.defineProperty(node('#main'),'innerHTML',{set(){renders++;}});
+    const doc={querySelector:node,querySelectorAll(){return [];},addEventListener(k,f){events[k]=f;}};
+    new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout',themeFile('web/app.js'))(
+      {Daylight:C,addEventListener(){}},doc,{getItem(){return JSON.stringify(view==='tasks'?dueFixture():noteFixture());},setItem(){}},
+      {hash:'#'+view},()=>{},()=>{},()=>{});
+    const start=renders,status=node('#filter-status'),before=status.textContent;
+    const target=Object.assign(node('#'+id),{id,value:'に',selectionStart:1});
+    events.input({target,isComposing:true});
+    eq(renders,start);eq(status.textContent,before);
+    target.value='日本';target.selectionStart=2;
+    events.compositionend({target});
+    eq(renders,start+1);eq(focus,'#'+id);eq(caret,[2,2]);
+    assert(status.textContent.startsWith('0 of '));
+    events.input({target,isComposing:false});
+    eq(renders,start+1);
+    target.value='';events.input({target});
+    eq(status.textContent,before);
+  });
+}
+log('DAYLIGHT_COMPOSITION_TESTS_PASSED='+passed);

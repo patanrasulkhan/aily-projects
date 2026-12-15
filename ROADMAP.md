@@ -51,6 +51,7 @@ in the user's browser and existing backups must remain compatible.
   - [x] Move keyboard focus directly to the note title when opening a global search result (2026-12-10)
   - [x] Move keyboard focus into the destination workspace when navigating between views (2026-12-13)
   - [x] Keep task and note filter counts in a persistent polite status region (2026-12-14)
+  - [x] Keep task and note search inputs mounted during keyboard composition (2026-12-15)
   - [ ] Complete a native browser keyboard and screen-reader walkthrough
 
 Each daily run should finish one meaningful item or fix an observed bug,
@@ -58,7 +59,13 @@ add regression coverage, and describe the change in CHANGELOG.md. Avoid busywork
 new dependencies, remote APIs, accounts, payments, or storing data in the repository.
 Keep the current UI polished and responsive. Do not delete or weaken existing tests.
 
-## Latest validation — 2026-12-14
+## Latest validation — 2026-12-15
+
+Task and note filters wait for composition to finish before replacing the workspace.
+All 157 tests passed in JavaScriptCore in America/New_York and Pacific/Auckland.
+Native keyboard and screen-reader testing remains open.
+
+## Previous validation — 2026-12-14
 
 Task and note counts survive workspace replacement and clear on leaving those
 views. All 155 tests passed in Node and JavaScriptCore in America/New_York and

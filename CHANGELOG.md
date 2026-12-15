@@ -1,5 +1,17 @@
 # 2026-11-30
 
+## 2026-12-15 — Preserve keyboard composition in task and note search
+
+Task and note searches now wait until composition ends before filtering.
+This keeps the field in place while choosing characters and avoids announcing
+intermediate counts. A duplicate final input event leaves the caret in place.
+Storage and backups are unchanged.
+
+All 157 tests passed in JavaScriptCore in America/New_York and Pacific/Auckland.
+Two appended event simulations cover interim text, committed text, focus,
+caret position, duplicate events and clearing the query. Native IME and
+screen-reader behavior still need a browser walkthrough.
+
 ## 2026-12-14 — Announce task and note filter counts
 
 Tasks and Notes now update a polite status region outside the workspace so
