@@ -1,5 +1,16 @@
 # 2026-11-30
 
+## 2026-12-16 — Keep global search stable during keyboard composition
+
+Choosing characters in global search now leaves the current view in place until
+the text is committed. Background updates use the last applied query for results
+and screen-reader announcements. Storage and backup formats are unchanged.
+
+All 158 tests passed in JavaScriptCore in America/New_York and Pacific/Auckland.
+The appended event simulation checks cancellation, navigation, duplicate input,
+focus, cross-tab updates and absence of storage writes. Native input method and
+screen-reader testing remains open.
+
 ## 2026-12-15 — Preserve keyboard composition in task and note search
 
 Task and note searches now wait until composition ends before filtering.

@@ -1440,3 +1440,31 @@ for(const view of ['tasks','notes']){
   });
 }
 log('DAYLIGHT_COMPOSITION_TESTS_PASSED='+passed);
+
+test('global search navigates on commit and keeps interim text out of refreshed results',()=>{
+  const events={},routes={},nodes={},loc={hash:'#overview'};
+  let renders=0,writes=0;
+  const node=s=>nodes[s]||(nodes[s]={value:'',textContent:'',classList:{toggle(){},add(){},remove(){}},focus(){doc.activeElement=this;}});
+  const doc={querySelector:node,querySelectorAll(){return [];},addEventListener(k,f){events[k]=f;}};
+  Object.defineProperty(node('#main'),'innerHTML',{set(){renders++;}});
+  new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout',themeFile('web/app.js'))(
+    {Daylight:C,addEventListener(k,f){routes[k]=f;}},doc,{getItem(){return JSON.stringify(C.empty());},setItem(){writes++;}},loc,()=>{},()=>{},()=>{});
+  const target=Object.assign(node('#global-search'),{id:'global-search',value:'に'}),status=node('#search-status');
+  target.focus();
+  events.input({target,isComposing:true});
+  eq(loc.hash,'#overview');eq(status.textContent,'');
+  target.value='';events.compositionend({target});eq(loc.hash,'#overview');
+  target.value='日本';events.compositionend({target});eq(loc.hash,'search');
+  loc.hash='#search';routes.hashchange();
+  eq(status.textContent,'0 tasks and 0 notes found for 日本.');
+  const count=renders;
+  events.input({target,isComposing:false});eq(renders,count);
+  target.value='日本ご';events.input({target,isComposing:true});eq(renders,count);
+  routes.storage({key:'daylight.workspace.v1',newValue:JSON.stringify(C.addTask(C.empty(),{title:'日本'}))});
+  eq(status.textContent,'1 task and 0 notes found for 日本.');
+  eq(target.value,'日本ご');
+  target.value='日本語';events.compositionend({target});
+  eq(status.textContent,'0 tasks and 0 notes found for 日本語.');
+  eq(doc.activeElement,target);eq(writes,0);
+});
+log('DAYLIGHT_GLOBAL_COMPOSITION_TESTS_PASSED='+passed);
