@@ -1,5 +1,16 @@
 # 2026-11-30
 
+## 2026-12-17 — Keep unfinished Quick Add titles during Overview refreshes
+
+Timer completion and updates from another tab no longer erase a title in
+progress. A focused field also retains its selection. Failed submissions keep
+the text for retry. Successful submission or workspace replacement clears it.
+The draft lasts only within Overview. Storage and backups are unchanged.
+
+All 161 tests passed in JavaScriptCore in America/New_York and Pacific/Auckland,
+including three new simulations covering refreshes, focus and save retry.
+Native keyboard and screen-reader testing remains open.
+
 ## 2026-12-16 — Keep global search stable during keyboard composition
 
 Choosing characters in global search now leaves the current view in place until

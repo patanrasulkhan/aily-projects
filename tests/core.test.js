@@ -1468,3 +1468,40 @@ test('global search navigates on commit and keeps interim text out of refreshed 
   eq(doc.activeElement,target);eq(writes,0);
 });
 log('DAYLIGHT_GLOBAL_COMPOSITION_TESTS_PASSED='+passed);
+
+function overviewDraftBrowser(state){
+  const b=focusContinuityBrowser(state,'overview');
+  b.main.querySelector=s=>s==='#quick-task input'?b.controls().find(el=>el.attrs.name==='title'):null;
+  b.title=()=>b.main.querySelector('#quick-task input');
+  return b;
+}
+test('another tab refreshes Overview without erasing quick task text or selection',()=>{
+  const b=overviewDraftBrowser(C.empty()),old=b.title();
+  old.value='Plan <Friday> & 日本';old.focus();old.setSelectionRange(2,6);
+  const incoming=C.addTask(C.empty(),{title:'Remote task'},fixed);
+  b.external(incoming);
+  assert(b.title()!==old && b.doc.activeElement===b.title());
+  eq(b.title().value,old.value);eq([b.title().selectionStart,b.title().selectionEnd],[2,6]);
+  eq(JSON.parse(b.raw()),incoming);
+});
+test('timer completion retains an unfocused quick task without saving it',()=>{
+  const b=overviewDraftBrowser(C.startTimer(C.empty(),1,Date.now()-120000));
+  b.title().value='  Later  ';b.doc.querySelector('#global-search').focus();
+  b.tick();eq(b.title().value,'  Later  ');eq(JSON.parse(b.raw()).timer,null);
+  eq(JSON.parse(b.raw()).tasks,[]);assert(b.doc.activeElement===b.doc.querySelector('#global-search'));
+});
+log('DAYLIGHT_QUICK_TASK_DRAFT_TESTS_PASSED='+passed);
+test('quick task clears only after a successful retry',()=>{
+  const events={},nodes={};let input,blocked=true,stored=null;
+  const node=s=>nodes[s]||(nodes[s]={textContent:'',classList:{add(){},remove(){},toggle(){}}});
+  const main=node('#main');main.querySelector=()=>input;
+  Object.defineProperty(main,'innerHTML',{set(){input={value:''};}});
+  const doc={querySelector:node,querySelectorAll(){return [];},addEventListener(k,f){events[k]=f;}};
+  new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout','FormData',themeFile('web/app.js'))(
+    {Daylight:C,addEventListener(){}},doc,{getItem(){return stored;},setItem(k,v){if(blocked)throw Error('Full');stored=v;}},
+    {hash:'#overview'},()=>{},()=>{},()=>{},function(){this.get=()=>input.value;});
+  const submit=()=>events.submit({target:{id:'quick-task'},preventDefault(){}});
+  input.value='Try again';submit();eq(input.value,'Try again');eq(stored,null);
+  blocked=false;submit();eq(input.value,'');eq(JSON.parse(stored).tasks.map(t=>t.title),['Try again']);
+});
+log('DAYLIGHT_QUICK_TASK_RETRY_TESTS_PASSED='+passed);
