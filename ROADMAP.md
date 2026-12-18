@@ -54,6 +54,7 @@ in the user's browser and existing backups must remain compatible.
   - [x] Keep task and note search inputs mounted during keyboard composition (2026-12-15)
   - [x] Defer global search navigation and announcements until composition finishes (2026-12-16)
   - [x] Preserve unfinished Quick Add titles and keyboard selection during Overview refreshes (2026-12-17)
+  - [x] Focus the first global search result with Enter (2026-12-18)
   - [ ] Complete a native browser keyboard and screen-reader walkthrough
 
 Each daily run should finish one meaningful item or fix an observed bug,
@@ -61,7 +62,13 @@ add regression coverage, and describe the change in CHANGELOG.md. Avoid busywork
 new dependencies, remote APIs, accounts, payments, or storing data in the repository.
 Keep the current UI polished and responsive. Do not delete or weaken existing tests.
 
-## Latest validation — 2026-12-17
+## Latest validation — 2026-12-18
+
+All 164 tests passed in Node in America/New_York and Pacific/Auckland.
+Simulated keyboard checks cover pending navigation, retained queries, task
+and note focus, no matches and composition. Native walkthrough remains open.
+
+## Previous validation — 2026-12-17
 
 All 161 tests passed in JavaScriptCore in America/New_York and Pacific/Auckland.
 Simulations cover Quick Add during cross-tab refresh, timer completion and save

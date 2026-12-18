@@ -173,7 +173,22 @@
     shortcutOpener=null;
   });
   document.addEventListener('keydown',event=>{
-    if(event.defaultPrevented||event.repeat||event.isComposing||!event.altKey||!event.shiftKey||event.ctrlKey||event.metaKey)return;
+    if(event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.metaKey)return;
+    if(event.target?.id==='global-search'&&event.key==='Enter'&&!event.altKey&&!event.shiftKey){
+      const input=event.target;
+      if(event.keyCode===229||document.querySelector('dialog[open]')||!input.value.trim()&&route()!=='search')return;
+      event.preventDefault();
+      if(input.value!==globalSearchQuery||route()!=='search'){
+        if(!flushNote()){input.value=globalSearchQuery;return;}
+        globalSearchQuery=input.value;
+        if(route()!=='search')location.hash='search';
+        render();
+      }else if(renderedView!=='search')render();
+      // Focus the title, leaving completion and opening to a separate action.
+      document.querySelector('.search-results button')?.focus();
+      return;
+    }
+    if(!event.altKey||!event.shiftKey)return;
     const target=event.target;
     if(target?.isContentEditable||target?.closest?.('input, textarea, select, [contenteditable], [role="textbox"]')||document.querySelector('dialog[open]'))return;
     // Physical key codes keep Option-modified characters usable on Mac keyboards.

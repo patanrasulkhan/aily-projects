@@ -1505,3 +1505,42 @@ test('quick task clears only after a successful retry',()=>{
   blocked=false;submit();eq(input.value,'');eq(JSON.parse(stored).tasks.map(t=>t.title),['Try again']);
 });
 log('DAYLIGHT_QUICK_TASK_RETRY_TESTS_PASSED='+passed);
+
+function searchEnterBrowser(state){
+  const nodes={},events={},routes={};let hash='#overview',writes=0;
+  const loc={get hash(){return hash;},set hash(v){hash='#'+v.replace(/^#/,'');}};
+  function node(s){
+    if(s==='dialog[open]'||s==='#note-body')return null;
+    if(s==='.search-results button'){
+      const match=node('#main').innerHTML.match(/<button [^>]*data-action="(edit-task|open-note)"/);
+      return match?node(match[1]):null;
+    }
+    return nodes[s]||(nodes[s]={value:'',textContent:'',classList:{toggle(){}},focus(){doc.activeElement=this;}});
+  }
+  const doc={querySelector:node,querySelectorAll(){return [];},addEventListener(k,f){events[k]=f;}};
+  new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout',themeFile('web/app.js'))(
+    {Daylight:C,addEventListener(k,f){routes[k]=f;}},doc,{getItem(){return JSON.stringify(state);},setItem(){writes++;}},loc,()=>{},()=>{},()=>{});
+  const target=Object.assign(node('#global-search'),{id:'global-search',value:'garden'});
+  target.focus();
+  return {loc,target,input(){events.input({target});},settle:routes.hashchange,
+    enter(extra){events.keydown(Object.assign({target,key:'Enter',preventDefault(){}},extra));},
+    focused:s=>doc.activeElement===node(s),writes:()=>writes};
+}
+test('Enter reaches the first task title even before search hashchange settles',()=>{
+  const b=searchEnterBrowser(C.addTask(C.empty(),{title:'Garden'}));
+  b.input();b.enter();assert(b.focused('edit-task'));b.settle();
+  assert(b.focused('edit-task'));eq(b.writes(),0);
+});
+test('Enter reopens a retained search and leaves focus in the field for no matches',()=>{
+  const b=searchEnterBrowser({...C.empty(),notes:[{id:'n',title:'Garden',body:'',updatedAt:new Date().toISOString()}]});
+  b.input();b.settle();b.loc.hash='#overview';b.settle();b.target.focus();
+  b.enter();eq(b.loc.hash,'#search');assert(b.focused('open-note'));
+  b.target.focus();b.target.value='missing';b.input();b.enter();
+  assert(b.focused('#global-search'));eq(b.writes(),0);
+});
+test('global search ignores composing, modified and repeated Enter',()=>{
+  const b=searchEnterBrowser(C.empty());
+  for(const extra of [{isComposing:true},{keyCode:229},{shiftKey:true},{ctrlKey:true},{repeat:true}])b.enter(extra);
+  eq(b.loc.hash,'#overview');assert(b.focused('#global-search'));eq(b.writes(),0);
+});
+log('DAYLIGHT_SEARCH_ENTER_TESTS_PASSED='+passed);

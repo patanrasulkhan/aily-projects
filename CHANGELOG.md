@@ -1,5 +1,16 @@
 # 2026-11-30
 
+## 2026-12-18 — Reach global search results with Enter
+
+Press Enter in global search to focus the first matching task title or note.
+The shortcut also reopens a retained query after navigating back. With no
+matches, focus stays in the field. The shortcut guide and search field
+description explain the action. Storage and backups are unchanged.
+
+All 164 tests passed in Node in America/New_York and Pacific/Auckland,
+including three new keyboard simulations. Native browser and screen-reader
+behavior remains unverified.
+
 ## 2026-12-17 — Keep unfinished Quick Add titles during Overview refreshes
 
 Timer completion and updates from another tab no longer erase a title in
