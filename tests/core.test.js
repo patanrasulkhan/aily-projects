@@ -1544,3 +1544,40 @@ test('global search ignores composing, modified and repeated Enter',()=>{
   eq(b.loc.hash,'#overview');assert(b.focused('#global-search'));eq(b.writes(),0);
 });
 log('DAYLIGHT_SEARCH_ENTER_TESTS_PASSED='+passed);
+test('a missing project stays visibly selected and escaped on the board',()=>{
+  const b=taskBrowser();
+  assert(!b.html().includes('clear-task-filters'));
+  b.change({id:'project-filter',value:'Lost <team>',dataset:{}});
+  assert(b.html().includes('<option selected value="Lost &lt;team&gt;">Lost &lt;team&gt; (no tasks)</option>'));
+  assert(b.html().includes('0 of 6 tasks'));
+  assert(b.html().includes('data-action="clear-task-filters"'));
+  b.change({id:'project-filter',value:'',dataset:{}});
+  assert(!b.html().includes('Lost &lt;team&gt;'));eq(b.saves(),0);
+});
+test('clearing combined task filters restores counts and preserves list view',()=>{
+  const b=taskBrowser();
+  for(const [id,value] of [['priority-filter','high'],['project-filter','Gone'],['due-filter','today']])
+    b.change({id,value,dataset:{}});
+  b.click({action:'task-view',taskView:'list'});
+  assert(b.html().includes('0 of 6 tasks'));
+  b.click({action:'clear-task-filters'});
+  assert(b.html().includes('6 of 6 tasks'));assert(b.html().includes('aria-label="Task list"'));
+  assert(!b.html().includes('clear-task-filters'));eq(b.saves(),0);
+});
+log('DAYLIGHT_TASK_RESET_TESTS_PASSED='+passed);
+test('clear task filters resets search, announces the restored count and focuses search',()=>{
+  const events={},nodes={};let focused='';
+  const node=s=>nodes[s]||(nodes[s]={textContent:'',value:'',classList:{toggle(){}},focus(){focused=s;},setSelectionRange(){}});
+  const doc={querySelector:node,querySelectorAll(){return [];},addEventListener(k,f){events[k]=f;}};
+  new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout',themeFile('web/app.js'))(
+    {Daylight:C,addEventListener(){}},doc,{getItem(){return JSON.stringify(dueFixture());},setItem(){throw Error('Unexpected write');}},
+    {hash:'#tasks'},()=>{},()=>{},()=>{});
+  events.input({target:{id:'task-search',value:'zzzzzzz',selectionStart:7}});
+  eq(node('#filter-status').textContent,'0 of 6 tasks');
+  assert(node('#main').innerHTML.includes('clear-task-filters'));
+  focused='';
+  events.click({target:{closest(s){return s==='[data-action]'?{dataset:{action:'clear-task-filters'}}:null;}}});
+  eq(focused,'#task-search');eq(node('#filter-status').textContent,'6 of 6 tasks');
+  assert(!node('#main').innerHTML.includes('zzzzzzz'));
+});
+log('DAYLIGHT_TASK_FILTER_FOCUS_TESTS_PASSED='+passed);

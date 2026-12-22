@@ -1,3 +1,15 @@
+## 2026-12-22 — Clear task filters from Board or List
+
+When the last task leaves a filtered project, the project picker now shows
+the selected project with “(no tasks)” instead of displaying “All projects”.
+Clear task filters resets search, date, priority and project together, keeps
+the current view and returns keyboard focus to task search. The toolbar
+wraps on narrow screens. Storage and backups are unchanged.
+
+All 167 tests passed in Node in America/New_York and Pacific/Auckland.
+Three new simulations cover escaping, reset, focus and live counts.
+Native browser layout and screen-reader behavior remain unverified.
+
 # 2026-11-30
 
 ## 2026-12-18 — Reach global search results with Enter
