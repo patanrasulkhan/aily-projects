@@ -1581,3 +1581,41 @@ test('clear task filters resets search, announces the restored count and focuses
   assert(!node('#main').innerHTML.includes('zzzzzzz'));
 });
 log('DAYLIGHT_TASK_FILTER_FOCUS_TESTS_PASSED='+passed);
+
+// A real select resets its value when flushNote replaces its options.
+function pendingFolderBrowser(){
+  const events={},nodes={};let focused='',stored=noteFixture(),writes=0,full=false;
+  const node=s=>nodes[s]||(nodes[s]={value:'',textContent:'',classList:{toggle(){},add(){},remove(){}},focus(){focused=s;}});
+  const picker=Object.assign(node('#note-folder-filter'),{id:'note-folder-filter',dataset:{}});
+  Object.defineProperty(picker,'innerHTML',{set(html){
+    const selected=/<option value="([^"]*)" selected>/.exec(html);
+    this.value=selected?selected[1]:'';
+  }});
+  const doc={querySelector:node,querySelectorAll(){return [];},addEventListener(k,f){events[k]=f;}};
+  new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout',themeFile('web/app.js'))(
+    {Daylight:C,addEventListener(){}},doc,{getItem(){return JSON.stringify(stored);},setItem(k,v){
+      if(full)throw Error('Full');stored=JSON.parse(v);writes++;
+    }},{hash:'#notes'},()=>{},()=>{},()=>{});
+  node('#note-title').value='Reading';node('#note-folder').value='Ideas';
+  events.input({target:Object.assign(node('#note-body'),{id:'note-body',value:'Pending edit'})});
+  return {node,choose(value){picker.value=value;events.change({target:picker});},fail(v){full=v;},
+    saved:()=>stored.notes.find(n=>n.id==='b'),writes:()=>writes,focus:()=>focused};
+}
+test('changing folders before autosave keeps the requested filter after options refresh',()=>{
+  const b=pendingFolderBrowser();b.choose('folder:Home');
+  eq(b.saved().body,'Pending edit');eq(b.writes(),1);
+  eq(b.node('#filter-status').textContent,'1 of 3 notes');
+  assert(b.node('#main').innerHTML.includes('value="folder:Home" selected'));
+  assert(b.node('#main').innerHTML.includes('value="Garden plan"'));
+  eq(b.focus(),'#note-folder-filter');
+});
+test('failed folder change retains the draft and retry opens Unfiled',()=>{
+  const b=pendingFolderBrowser();b.fail(true);b.choose('unfiled');
+  eq(b.node('#note-folder-filter').value,'');eq(b.writes(),0);
+  eq(b.node('#note-body').value,'Pending edit');
+  b.fail(false);b.choose('unfiled');
+  eq(b.saved().body,'Pending edit');eq(b.writes(),1);
+  assert(b.node('#main').innerHTML.includes('value="Loose thought"'));
+  eq(b.focus(),'#note-folder-filter');
+});
+log('DAYLIGHT_PENDING_FOLDER_TESTS_PASSED='+passed);

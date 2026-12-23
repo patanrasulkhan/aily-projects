@@ -1,3 +1,17 @@
+## 2026-12-23 — Keep the chosen note folder during autosave
+
+Switching folders immediately after editing a note could silently return
+the picker to All folders. Daylight now remembers the selection before
+saving rebuilds the folder options. After a successful save, the list and
+count reflect the chosen folder and focus returns to the picker. A failed
+save keeps the draft and previous filter in place for retry. Storage and
+backup formats are unchanged.
+
+The new regression test reproduced the incorrect count before the fix.
+All 169 tests passed in JavaScriptCore in America/New_York and Pacific/Auckland.
+Node did not respond during validation. Native browser and screen-reader
+behavior remain unverified.
+
 ## 2026-12-22 — Clear task filters from Board or List
 
 When the last task leaves a filtered project, the project picker now shows

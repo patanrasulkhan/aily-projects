@@ -56,6 +56,7 @@ in the user's browser and existing backups must remain compatible.
   - [x] Preserve unfinished Quick Add titles and keyboard selection during Overview refreshes (2026-12-17)
   - [x] Focus the first global search result with Enter (2026-12-18)
   - [x] Keep empty project filters visible and clear all task filters with focus returned to search (2026-12-22)
+  - [x] Keep the requested note folder and picker focus when switching folders triggers a draft save (2026-12-23)
   - [ ] Complete a native browser keyboard and screen-reader walkthrough
 
 Each daily run should finish one meaningful item or fix an observed bug,
@@ -63,7 +64,13 @@ add regression coverage, and describe the change in CHANGELOG.md. Avoid busywork
 new dependencies, remote APIs, accounts, payments, or storing data in the repository.
 Keep the current UI polished and responsive. Do not delete or weaken existing tests.
 
-## Latest validation — 2026-12-22
+## Latest validation — 2026-12-23
+
+All 169 tests passed in JavaScriptCore in America/New_York and Pacific/Auckland.
+Two new simulations cover folder selection during a draft save, result count,
+focus, storage failure and retry. The native walkthrough remains open.
+
+## Previous validation — 2026-12-22
 
 All 167 tests passed in Node in America/New_York and Pacific/Auckland.
 Three new simulations cover missing project labels, combined filter reset,
