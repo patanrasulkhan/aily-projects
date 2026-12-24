@@ -1619,3 +1619,43 @@ test('failed folder change retains the draft and retry opens Unfiled',()=>{
   eq(b.focus(),'#note-folder-filter');
 });
 log('DAYLIGHT_PENDING_FOLDER_TESTS_PASSED='+passed);
+
+function localSearchKeyboard(view){
+  const events={},nodes={},state=C.addTask(noteFixture(),{title:'Garden tools'});
+  let focus='',writes=0;
+  function node(s){
+    if(s==='dialog[open]'||s==='#note-body')return null;
+    const match=/^#main button\[data-action="(edit-task|select-note)"\]$/.exec(s);
+    if(match){
+      const button=node('#main').innerHTML.match(new RegExp('<button [^>]*data-action="'+match[1]+'" data-id="([^"]+)"'));
+      return button?node(button[1]):null;
+    }
+    return nodes[s]||(nodes[s]={value:'',classList:{toggle(){}},focus(){focus=s;}});
+  }
+  const doc={querySelector:node,querySelectorAll(){return [];},addEventListener(k,f){events[k]=f;}};
+  new Function('window','document','localStorage','location','setInterval','setTimeout','clearTimeout',themeFile('web/app.js'))(
+    {Daylight:C,addEventListener(){}},doc,{getItem(){return JSON.stringify(state);},setItem(){writes++;}},
+    {hash:'#'+view},()=>{},()=>{},()=>{});
+  const id=view==='tasks'?'task-search':'note-search',target=Object.assign(node('#'+id),{id});
+  return {search(value){target.value=value;events.input({target});target.focus();},
+    list(){events.click({target:{closest(s){return s==='[data-action]'?{dataset:{action:'task-view',taskView:'list'}}:null;}}});},
+    enter(extra){events.keydown(Object.assign({target,key:'Enter',preventDefault(){}},extra));return focus;},
+    task:state.tasks[0].id,note:state.notes.find(n=>n.title==='Garden plan').id,writes:()=>writes};
+}
+test('Enter focuses the matching task edit button in Board and List without changing the task',()=>{
+  const b=localSearchKeyboard('tasks');
+  b.search('garden');eq(b.enter(),b.task);
+  b.list();b.search('tools');eq(b.enter(),b.task);eq(b.writes(),0);
+});
+test('Enter focuses the matching note button and leaves empty searches in the field',()=>{
+  const b=localSearchKeyboard('notes');
+  b.search('herbs');eq(b.enter(),b.note);
+  b.search('zzzzzz');eq(b.enter(),'#note-search');eq(b.writes(),0);
+});
+test('local search leaves composition, repeated and modified Enter alone',()=>{
+  const b=localSearchKeyboard('tasks');b.search('garden');
+  for(const extra of [{isComposing:true},{keyCode:229},{repeat:true},{altKey:true},{shiftKey:true},{ctrlKey:true},{metaKey:true}])
+    eq(b.enter(extra),'#task-search');
+  eq(b.enter(),b.task);
+});
+log('DAYLIGHT_LOCAL_SEARCH_KEYBOARD_TESTS_PASSED='+passed);

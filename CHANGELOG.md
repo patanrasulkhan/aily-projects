@@ -1,3 +1,14 @@
+## 2026-12-24 — Reach task and note results with Enter
+
+Press Enter in Search tasks or Search notes to focus the first visible
+task edit button or note button. Press Enter again to open it. With no
+matches, focus stays in search. The shortcut guide and screen-reader
+descriptions now explain this behavior. Storage and backups are unchanged.
+
+All 172 tests passed in Node in America/New_York and Pacific/Auckland,
+including three new keyboard simulations. Native browser and screen-reader
+behavior remains unverified.
+
 ## 2026-12-23 — Keep the chosen note folder during autosave
 
 Switching folders immediately after editing a note could silently return
