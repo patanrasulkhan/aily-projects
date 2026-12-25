@@ -58,6 +58,7 @@ in the user's browser and existing backups must remain compatible.
   - [x] Keep empty project filters visible and clear all task filters with focus returned to search (2026-12-22)
   - [x] Keep the requested note folder and picker focus when switching folders triggers a draft save (2026-12-23)
   - [x] Focus the first matching task or note with Enter from its search field (2026-12-24)
+  - [x] Return from task titles and note results to the corresponding search field with Escape (2026-12-25)
   - [ ] Complete a native browser keyboard and screen-reader walkthrough
 
 Each daily run should finish one meaningful item or fix an observed bug,
@@ -65,7 +66,14 @@ add regression coverage, and describe the change in CHANGELOG.md. Avoid busywork
 new dependencies, remote APIs, accounts, payments, or storing data in the repository.
 Keep the current UI polished and responsive. Do not delete or weaken existing tests.
 
-## Latest validation — 2026-12-24
+## Latest validation — 2026-12-25
+
+All 175 tests passed in Node in America/New_York and Pacific/Auckland.
+Three new simulations cover Escape in global search, Board, List and Notes,
+including focus round trips and ignored keys. Native browser and screen-reader
+testing remains open.
+
+## Previous validation — 2026-12-24
 
 All 172 tests passed in Node in America/New_York and Pacific/Auckland.
 Three new keyboard simulations cover Board and List, note body matches,

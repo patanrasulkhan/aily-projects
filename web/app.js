@@ -178,6 +178,19 @@
   document.addEventListener('keydown',event=>{
     if(event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.metaKey)return;
     const field=event.target;
+    if(event.key==='Escape'){
+      if(event.altKey||event.shiftKey||event.keyCode===229||document.querySelector('dialog[open]'))return;
+      const action=field?.dataset?.action;
+      let searchField;
+      if(renderedView==='search'&&(action==='edit-task'||action==='open-note'))searchField=$('#global-search');
+      if(renderedView==='tasks'&&action==='edit-task')searchField=$('#task-search');
+      if(renderedView==='notes'&&action==='select-note')searchField=$('#note-search');
+      if(searchField){
+        event.preventDefault();
+        searchField.focus();
+      }
+      return;
+    }
     if((field?.id==='task-search'||field?.id==='note-search')&&event.key==='Enter'){
       if(event.altKey||event.shiftKey||event.keyCode===229||document.querySelector('dialog[open]'))return;
       const tasks=field.id==='task-search';

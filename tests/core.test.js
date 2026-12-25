@@ -1659,3 +1659,38 @@ test('local search leaves composition, repeated and modified Enter alone',()=>{
   eq(b.enter(),b.task);
 });
 log('DAYLIGHT_LOCAL_SEARCH_KEYBOARD_TESTS_PASSED='+passed);
+
+function escapeResult(browser,action,extra){
+  let prevented=false;
+  browser.enter(Object.assign({key:'Escape',target:{dataset:{action}},preventDefault(){prevented=true;}},extra));
+  return prevented;
+}
+test('Escape returns global task and note results to the retained search',()=>{
+  for(const action of ['edit-task','open-note']){
+    const b=searchEnterBrowser(action==='edit-task'?C.addTask(C.empty(),{title:'Garden'}):noteFixture());
+    b.input();b.enter();assert(b.focused(action));
+    assert(escapeResult(b,action));assert(b.focused('#global-search'));
+    eq(b.target.value,'garden');eq(b.loc.hash,'#search');
+    b.enter();assert(b.focused(action));eq(b.writes(),0);
+  }
+});
+test('Escape returns Board, List and Notes results to their local search',()=>{
+  for(const view of ['tasks','list','notes']){
+    const notes=view==='notes',b=localSearchKeyboard(notes?'notes':'tasks');
+    if(view==='list')b.list();
+    b.search(notes?'herbs':'garden');eq(b.enter(),notes?b.note:b.task);
+    let prevented=false;
+    const focus=b.enter({key:'Escape',target:{dataset:{action:notes?'select-note':'edit-task'}},preventDefault(){prevented=true;}});
+    assert(prevented);eq(focus,notes?'#note-search':'#task-search');
+    eq(b.enter(),notes?b.note:b.task);eq(b.writes(),0);
+  }
+});
+test('Escape leaves unrelated controls, composition and modified keys alone',()=>{
+  const b=searchEnterBrowser(C.addTask(C.empty(),{title:'Garden'}));
+  assert(!escapeResult(b,'edit-task'));
+  b.input();b.enter();
+  for(const extra of [{repeat:true},{isComposing:true},{keyCode:229},{shiftKey:true},{altKey:true},{ctrlKey:true},{metaKey:true},{defaultPrevented:true},{target:b.target}])
+    assert(!escapeResult(b,'edit-task',extra));
+  assert(!escapeResult(b,'settings'));assert(b.focused('edit-task'));
+});
+log('DAYLIGHT_SEARCH_RETURN_TESTS_PASSED='+passed);

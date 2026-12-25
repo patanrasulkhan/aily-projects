@@ -1,3 +1,14 @@
+## 2026-12-25 — Return to search with Escape
+
+Press Escape on a task title or note result to return to global search,
+Search tasks or Search notes with the query and filters intact. The shortcut
+guide and screen-reader hints explain the return trip. Storage and backup
+formats are unchanged.
+
+All 175 tests passed in Node in America/New_York and Pacific/Auckland.
+Three new keyboard simulations cover focus, query retention, composition
+and modified keys. Native browser and screen-reader behavior remains unverified.
+
 ## 2026-12-24 — Reach task and note results with Enter
 
 Press Enter in Search tasks or Search notes to focus the first visible
